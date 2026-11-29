@@ -4,12 +4,12 @@ O [card #43](https://trello.com/c/kAw2krOQ) cobre a reprodução do autoatendime
 
 ## Preparar o ambiente
 
-Instale Git, Bun, Node.js 24 com npm, Docker com containers Linux e Android Studio com SDK, ADB e emuladores. Use três alvos Android de laboratório ou três AVDs independentes. Os aplicativos exigem development builds do Expo.
+Instale Git, [Node.js, npm e Bun nas versões da CI](../../README.md), Docker com containers Linux e Android Studio com SDK, ADB e emuladores. Use três alvos Android de laboratório ou três AVDs independentes. Os aplicativos exigem development builds do Expo.
 
 | Diretório | Aplicação | Instalação |
 | --- | --- | --- |
-| `apps/backend` | NestJS, Prisma e PostgreSQL | `bun install` |
-| `apps/dashboard` | Administração Next.js | `bun install` |
+| `apps/backend` | NestJS, Prisma e PostgreSQL | `bun ci` |
+| `apps/dashboard` | Administração Next.js | `bun ci` |
 | `apps/totem` | Autoatendimento Android | `npm ci` |
 | `apps/kds` | Fila operacional Android | `npm ci` |
 
@@ -18,7 +18,7 @@ Execute cada comando de instalação no diretório da aplicação. Use um worktr
 ```powershell
 $qaDbPassword = [guid]::NewGuid().ToString('N')
 $env:POSTGRES_PASSWORD = $qaDbPassword
-$qaContainer = docker run --rm -d --label totemos.qa=p0-guia -p 127.0.0.1::5432 --tmpfs /var/lib/postgresql -e POSTGRES_PASSWORD -e POSTGRES_DB=totemos_demo_test postgres:18
+$qaContainer = docker run --rm -d --label totemos.qa=p0-guia -p 127.0.0.1::5432 --tmpfs /var/lib/postgresql -e POSTGRES_PASSWORD -e POSTGRES_DB=totemos_demo_test postgres:18.6
 Remove-Item Env:POSTGRES_PASSWORD
 if (!$qaContainer) { throw 'Falha ao criar o PostgreSQL de laboratório' }
 $qaBinding = docker port $qaContainer 5432/tcp
@@ -26,9 +26,10 @@ if ($qaBinding -notmatch '^127\.0\.0\.1:\d+$') { throw 'Esperado PostgreSQL no l
 $env:DATABASE_URL = "postgresql://postgres:${qaDbPassword}@${qaBinding}/totemos_demo_test?schema=public"
 $env:DIRECT_URL = $env:DATABASE_URL
 $env:DEMO_TEST_DATABASE_URL = $env:DATABASE_URL
+$env:DEVICE_PAIRING_TEST_DATABASE_URL = $env:DATABASE_URL
 ```
 
-Em `apps/backend`, aguarde `docker exec $qaContainer pg_isready -U postgres -d totemos_demo_test` retornar pronto. Rode `bunx prisma generate`, `bunx prisma migrate deploy` e `bunx prisma migrate status`. Confira o destino local das duas URLs antes da migração. O banco e as credenciais são exclusivos deste ensaio.
+Em `apps/backend`, aguarde `docker exec $qaContainer pg_isready -U postgres -d totemos_demo_test` retornar pronto. Rode `bun run prisma migrate deploy` e `bun run prisma migrate status`. O `bun ci` já gera o Prisma Client. Confira o destino local das duas URLs antes da migração. O banco e as credenciais são exclusivos deste ensaio.
 
 Use um host de laboratório em rede confiável. O bootstrap padrão do Backend escuta em todas as interfaces. Configure `JWT_SECRET`, `PAIRING_CODE_PEPPER` e `DEVICE_TOKEN_PEPPER` com valores aleatórios exclusivos. Use `NODE_ENV=development`, `PORT=3001`, `ALLOWED_ORIGINS=http://127.0.0.1:3000` e mantenha o ambiente sem credenciais Mercado Pago. Para o cadastro inicial, deixe `DEMO_ENABLED=false`. As variáveis do Backend estão em [.env.example](../../apps/backend/.env.example). Execute `bun run start:dev`. Em outro terminal, abra `apps/dashboard`, defina `NEXT_PUBLIC_API_URL=http://127.0.0.1:3001` e rode `bun run dev --hostname 127.0.0.1 --port 3000`.
 
@@ -49,9 +50,9 @@ Use um host de laboratório em rede confiável. O bootstrap padrão do Backend e
 
 ## Validação e limpeza
 
-- Backend, no PostgreSQL descartável e antes de criar os dados do roteiro, execute `bun run lint`, `bunx tsc --noEmit`, `bun test`, `bun run build` e, em sequência, os scripts `test:demo:e2e`, `test:operacao:e2e`, `test:senha:e2e`, `test:pedidos:e2e`, `test:configuracoes:e2e` e `test:invariantes:e2e` com `bun run`. Use outro banco descartável se o ensaio já começou.
-- Dashboard, execute `bun run lint`, `bun test`, `bun run typecheck` e `bun run build`.
-- Totem e KDS, execute `npm run lint`, `npm run typecheck`, `npm test -- --runInBand` e `npx expo export --platform android --output-dir dist/ci --clear --max-workers 2`. No Totem, exporte separadamente com `EXPO_PUBLIC_KIOSK_PREVIEW=0` e `=1`, em diretórios distintos. Consulte a [CI](../../.github/workflows/ci.yml).
+- Backend, no PostgreSQL descartável e antes de criar os dados do roteiro, execute `bun run lint`, `bun run typecheck`, `bun run test`, `bun run build` e `bun run test:e2e`. Confira também o drift conforme o [guia do Backend](../../apps/backend/README.md). Use outro banco descartável se o ensaio já começou.
+- Dashboard, execute `bun run lint`, `bun run test`, `bun run typecheck` e `bun run build`.
+- Totem e KDS, execute `npm run lint`, `npm run typecheck`, `npm test -- --runInBand` e `npm run export:android -- --output-dir dist/ci`. No Totem, exporte separadamente com `EXPO_PUBLIC_KIOSK_PREVIEW=0` e `=1`, em diretórios distintos. Consulte a [CI](../../.github/workflows/ci.yml).
 - Se a API falhar, confira processo, CORS e porta. No Android, confira `adb devices -l`, os túneis e o valor da URL no Metro. Para pareamento expirado ou revogado, emita outro código para a instalação certa. Para DEMO indisponível, confira ambiente, allowlist, usuário, PIN e se o pedido foi criado após a configuração.
 - Encerre Backend, Dashboard e Metro. Remova somente os túneis do ensaio com `adb -s <serial> reverse --remove tcp:<porta>`. Confira o ID e o label do próprio container e execute `docker stop $qaContainer`. O container usa `--rm` e armazenamento temporário. Feche o terminal que continha as credenciais e preserve somente evidências sanitizadas.
 

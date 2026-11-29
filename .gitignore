@@ -1,6 +1,8 @@
 # Node / Bun
 node_modules/
 bun.lock
+!/apps/backend/bun.lock
+!/apps/dashboard/bun.lock
 bun.lockb
 yarn.lock
 pnpm-lock.yaml

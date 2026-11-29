@@ -6,6 +6,8 @@ A [spec do Totem](../../docs/totem-SPEC.md) descreve o fluxo conectado e os limi
 
 ## Uso local
 
+Use Node.js 24.22.0 com npm 11.19.1. O `npm ci` instala as versões de `package-lock.json`.
+
 ```bash
 npm ci
 npm run android
@@ -22,8 +24,12 @@ npm run start
 ```bash
 npm run lint
 npm run typecheck
-npx expo-doctor
+npm test -- --runInBand
 ```
+
+`lint` verifica também os scripts auxiliares. Use `npm run lint:fix` para autocorreção explícita. A CI executa `npm run export:android -- --output-dir dist/ci-paired` com `EXPO_PUBLIC_KIOSK_PREVIEW=0` e exporta para `dist/ci-preview` com `EXPO_PUBLIC_KIOSK_PREVIEW=1`.
+
+Para diagnóstico manual de compatibilidade do SDK, use `npx expo-doctor` separadamente dos checks versionados.
 
 A suíte Jest cobre catálogo, carrinho, pareamento, criação e acompanhamento de pedidos, além da prévia independente.
 
