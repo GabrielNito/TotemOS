@@ -26,11 +26,15 @@ do contrato. A projeção atual de `GET /dispositivos/me` está no
 | `POST /dispositivos/parear/ativar` | pública | rate limit por IP | retorna o `deviceToken` uma única vez |
 | `GET /dispositivos` | `USER` | `DONO` ou `GERENTE` | nunca retorna token, hash ou código |
 | `DELETE /dispositivos/:id` | `USER` | `DONO` | revogação imediata |
-| `GET /dispositivos/me` | `DEVICE` | dispositivo ativo | nunca retorna token ou hash |
+| `GET /dispositivos/me` | `DEVICE` | dispositivo ativo | retorna a projeção do negócio com a credencial LAN. O token de dispositivo e seu hash ficam fora da resposta. |
 
 O código de pareamento é um número aleatório criptograficamente seguro no
 intervalo `000000` a `999999`, com zeros à esquerda, validade de 15 minutos e
 uso único. O corpo de ativação aceita somente `{ codigo }`.
+
+## Credencial LAN
+
+`GET /dispositivos/me` fornece `negocio.lanCredential` a TOTEM e PAINEL em sessão ativa. É uma credencial derivada por negócio e usada na recepção local, distinta do `deviceToken` individual. Trate-a como segredo e mantenha-a fora de logs e respostas administrativas. Os apps podem reutilizar contexto de pareamento em indisponibilidade transitória. Revogação cloud bloqueia requisições com o token individual, mas não invalida cópias já obtidas da credencial LAN. [Projeção no serviço](../../apps/backend/src/dispositivos/dispositivos.service.ts) · [Contrato LAN](reconciliacao-lan.md)
 
 ## Persistência e concorrência
 
@@ -78,8 +82,9 @@ copiar segredos existentes.
 - `GET /pedidos` e `GET /pedidos/:id` aceitam JWT humano e `PAINEL`.
 - Um `TOTEM` em rota de fila recebe `403`; um dispositivo revogado recebe
   `401` antes do controller.
-- As consultas de pedidos, dispositivos, códigos e revogações filtram o
-  `negocioId` derivado da identidade autenticada.
+- As rotas privadas aplicam o escopo da credencial. A ativação pública resolve o
+  negócio pelo código de uso único. A [spec do Backend](../backend-SPEC.md#identidades-e-acesso)
+  registra a verificação transversal legada da chave de criação.
 
 ## Integrações consumidoras
 

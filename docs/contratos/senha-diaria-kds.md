@@ -151,33 +151,10 @@ não é simulado; a reconexão real comprova recuperação fora da conexão ante
 
 ## Reprodução e evidências
 
-Usar PostgreSQL **local descartável**, banco `totemos_demo_test`. A suíte recusa
-outro host/nome e nunca usa DATABASE_URL operacional como fallback. As variáveis
-DEMO são definidas apenas no processo de teste para tenants gerados pelos fixtures.
-No diretório apps/backend, com credenciais próprias do banco isolado:
-
-```powershell
-$env:DATABASE_URL='postgresql://postgres@127.0.0.1:25431/totemos_demo_test'
-$env:DIRECT_URL=$env:DATABASE_URL
-$env:DEMO_TEST_DATABASE_URL=$env:DATABASE_URL
-bun install
-bunx prisma generate
-bunx prisma migrate deploy
-bun test
-bun run test:demo:e2e
-bun run test:operacao:e2e
-bun run test:senha:e2e
-bun run lint
-bunx tsc --noEmit
-bun run build
-bunx prisma validate
-bunx prisma migrate diff --from-url $env:DATABASE_URL --to-schema-datamodel prisma/schema.prisma --exit-code
-```
-
-O exemplo sem senha presume autenticação trust restrita ao localhost no cluster
-descartável. Nunca usar essa configuração em banco comercial. A CI fornece seu
-próprio PostgreSQL e executa a suíte após aplicar migrações. Resultado local e
-comandos de qualidade constam em [evidências](../evidence/senha-diaria-kds/results.json).
+Use o [roteiro de validação do Backend](../../apps/backend/README.md#validação)
+com PostgreSQL descartável. Execute `bun run test:senha:e2e` para o recorte de
+numeração. O [registro de resultados](../evidence/senha-diaria-kds/results.json)
+preserva a execução original do card #31 do Trello.
 
 ## Divergências e pendências
 

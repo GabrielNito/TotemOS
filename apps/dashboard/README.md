@@ -24,4 +24,4 @@ bun run build
 
 `lint` apenas verifica. Use `bun run lint:fix` para autocorreção explícita.
 
-Os testes de UI usam happy-dom e React act no Bun. A [CI](../../.github/workflows/ci.yml) roda os mesmos comandos.
+Os testes de UI usam happy-dom e React act no Bun. A [CI](../../.github/workflows/ci.yml) roda os mesmos comandos, sem exigir credenciais do Backend na build. O [índice técnico](../../docs/README.md) organiza os contratos do P0. A referência visual atual continua em [DESIGN.md](DESIGN.md), e o redesign está na [TOT-34](https://linear.app/totem-os/issue/TOT-34-estabelecer-design-system-e-arquitetura-de-navegacao-da-dashboard).

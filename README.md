@@ -2,11 +2,12 @@
 
 Plataforma de autoatendimento para estabelecimentos com Totem Android, painel de cozinha (KDS) Android, Dashboard web e API com PostgreSQL.
 
-O fluxo online registra o pedido, acompanha a fila, atribui senha e registra preparo e entrega. Para exercitar o percurso completo, o P0 usa liberação DEMO auditada em ambiente isolado. A integração financeira com Mercado Pago Point e a venda offline seguem pendentes.
+O fluxo online registra o pedido, acompanha a fila, atribui senha e registra preparo e entrega. Para exercitar o percurso completo, o P0 usa liberação DEMO auditada em ambiente isolado. O Totem pode entregar uma tentativa ao KDS pela LAN para reconciliação posterior. O recebimento local não autoriza preparo, não emite senha e não confirma pagamento. A integração financeira comercial segue pendente.
 
 ## Documentação
 
-- [Estado atual e regras de negócio](docs/README.md) reúne os recursos por aplicação, os limites de homologação e as divergências que ainda precisam de decisão.
+- [Índice técnico e estado atual](docs/README.md) reúne normas, contratos, propostas, guias e evidências do P0.
+- [Product Discovery](https://linear.app/totem-os/document/totemos-v1-product-discovery-e-decisoes-de-produto-2e4ce2fa7287) registra o escopo de produto da v1 e as hipóteses em discussão.
 - [Backend](docs/backend-SPEC.md), [Totem](docs/totem-SPEC.md), [Painel KDS](docs/painel-SPEC.md) e [Dashboard](docs/dashboard-SPEC.md) descrevem os fluxos e APIs em uso.
 - [Contribuição](CONTRIBUTING.md) e [regras do repositório](AGENTS.md) orientam mudanças no projeto.
 

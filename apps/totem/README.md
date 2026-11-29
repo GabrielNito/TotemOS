@@ -46,7 +46,7 @@ a URL acessível pelo aparelho antes de iniciar o Metro:
 
 ```powershell
 $env:EXPO_PUBLIC_API_URL = "http://<ip-do-computador>:3001"
-npx expo start --dev-client
+npm run start
 ```
 
 O token nunca é exibido na interface ou escrito em logs. O `negocioId` e o
@@ -79,9 +79,13 @@ catálogo, mantendo o pareamento.
 
 Durante acompanhamento, a inatividade não esconde automaticamente o pedido.
 Standby manual preserva a tentativa e retorna à mesma tela; entrar em standby
-limpa a identificação em memória. Não existe descarte por timeout ou 404.
+limpa a identificação em memória. Timeout e 404 no acompanhamento não descartam o pedido.
 
 Detalhes e limites: [evidências do #33](../../docs/evidence/totem-acompanhamento/README.md).
+
+## Recepção local em laboratório
+
+Com o catálogo já carregado, o Totem pode entregar a tentativa ao KDS pela LAN durante indisponibilidade da API. A confirmação local é um recibo com valor estimado. A API continua responsável pelo registro do pedido e pelo preço. Consulte o [contrato](../../docs/contratos/reconciliacao-lan.md) e o [roteiro LAN](../../docs/guias/teste-contingencia-lan.md).
 
 ## Android dedicado e recuperação, card #42
 
@@ -100,8 +104,7 @@ experiência simulada, inclusive ao abrir a rota de ativação.
 
 Reabra o app após reinício para restaurar sessão e pedido. A abertura automática
 depende da configuração gerenciada do aparelho. A tentativa salva é recuperada
-mesmo se o catálogo estiver indisponível. Uma falha no envio, inclusive 404,
-mantém a tentativa para consulta. Um 400 em retentativa também preserva a tentativa.
+mesmo se o catálogo estiver indisponível. No primeiro POST, uma rejeição definitiva como 400 ou 404 encerra a tentativa de envio. Se o POST anterior ficou incerto, a rejeição na retentativa preserva a mesma chave e o mesmo payload. Um 404 no GET de acompanhamento pede assistência e preserva o pedido.
 Um pedido pendente bloqueia o retorno ao
 carrinho. Em background, a identificação em memória é removida e a janela
 Android real usa proteção contra captura e miniaturas de recentes.

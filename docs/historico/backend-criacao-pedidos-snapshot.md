@@ -1,5 +1,7 @@
 # [BACKEND] Criação de Pedidos e Engine de Snapshot de Preço
 
+> Brief histórico de `.tasks/backend-criacao-pedidos-snapshot.md`. A emissão de senha na criação e o webhook proposto ficaram superados pelo fluxo documentado na [spec do Backend](../backend-SPEC.md#pedidos) e no [contrato de senha](../contratos/senha-diaria-kds.md).
+
 > Build this with **tlc-implement**.
 > Every criterion below becomes a check with a proof, referenced by its number. Nothing under
 > `Unresolved` gets settled while building.

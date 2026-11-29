@@ -7,9 +7,13 @@ Aplicativo de autoatendimento em React Native e Expo, com development build para
 1. O Totem valida o token e o tipo `TOTEM` em `GET /dispositivos/me`. A identidade fornece o negócio, a mensagem de boas-vindas e o modo de identificação.
 2. A vitrine consulta `GET /catalogo/publico/:negocioId` e permite escolher variação, adicionais e quantidades dos produtos disponíveis. O carrinho mantém as escolhas após reabrir.
 3. No checkout, `NOME` exige nome, `CODIGO` usa código gerado para a tentativa e `OPCIONAL` aceita nome ou código gerado. O backend trata os campos como opcionais. O checkout conectado envia itens, variações e adicionais, com os preços calculados no servidor. Combos configuráveis e observações livres ainda não integram esse envio.
-4. Antes do `POST /pedidos`, o app persiste payload e chave idempotente. Um resultado incerto bloqueia outro pedido e permite retentar com o mesmo payload e a mesma chave. Depois do registro, o app valida o negócio e dispositivo criador antes de iniciar a leitura.
+4. Antes do `POST /pedidos`, o app persiste payload e chave idempotente. Um resultado incerto bloqueia outro pedido e permite retentar com o mesmo payload e a mesma chave. Uma rejeição definitiva no primeiro POST permite iniciar nova tentativa. A rejeição de uma retentativa incerta preserva a anterior. Depois do registro, o app valida o negócio e o dispositivo criador antes de iniciar a leitura.
 
 [Validação do catálogo ligado à API](historico/totem-catalogo-card.md) · [Criação de pedido](backend-SPEC.md#pedidos)
+
+## Recepção local quando a API cai
+
+Com o catálogo conectado já carregado e credencial LAN do pareamento, o Totem pode enviar a mesma tentativa ao KDS. Mostra um recibo local, sem senha, pagamento ou preparo. Na retomada, recupera a referência cloud usando a mesma chave. O valor da tela é estimado até a persistência autoritativa no backend. [Contrato LAN](contratos/reconciliacao-lan.md) · [Roteiro de laboratório](guias/teste-contingencia-lan.md)
 
 ## Acompanhar e encerrar
 
@@ -37,4 +41,4 @@ O app usa `GET /pedidos/:id/acompanhamento`, restrito ao TOTEM criador. A API de
 
 ## Pendências
 
-Cobrança Point, confirmação financeira, comprovante fiscal, impressão e venda offline seguem pendentes. O armazenamento local recupera uma tentativa do mesmo pedido para consultar ou reenviar via API. Operação LAN e sincronização de vendas são hipóteses futuras. [Estado do P0](README.md) · [Spike LAN](spikes/kds-local-network.md)
+Cobrança Point, confirmação financeira, comprovante fiscal, impressão e venda offline seguem pendentes. Iniciar um atendimento totalmente offline e autorizar venda na contingência exigem contratos próprios. [Estado do P0](README.md) · [Contrato LAN](contratos/reconciliacao-lan.md)

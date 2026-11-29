@@ -123,29 +123,12 @@ vezes. Erros de serialização/deadlock têm até três tentativas com jitter.
 Timeout de conexão/pool/transação resulta em 503 sem reexecução automática
 incerta. O cliente preserva chave e payload, inclusive após resposta perdida.
 
-## Testes e reprodução
+## Reprodução e evidência histórica
 
-Pré-requisito: PostgreSQL local dedicado chamado `totemos_demo_test`.
-Os testes não usam DATABASE_URL operacional como fallback e recusam host
-não local ou outro nome de banco. Configurar a conexão dedicada somente no
-processo de teste:
-
-```powershell
-$env:DATABASE_URL='postgresql://postgres:test-only@127.0.0.1:5432/totemos_demo_test?schema=public'
-$env:DIRECT_URL=$env:DATABASE_URL
-$env:DEMO_TEST_DATABASE_URL=$env:DATABASE_URL
-bunx prisma generate
-bunx prisma migrate deploy
-bun run test:demo:e2e
-bun test
-bun run lint
-bun run build
-```
-
-Credenciais acima são ilustrativas do banco descartável. Não substituir por
-credenciais de produção. A CI cria PostgreSQL dedicado, aplica migrações e roda
-o mesmo comando, sem segredos operacionais. Os fixtures usam tokens/usuários
-de teste e limpam somente os negócios que criaram.
+Use o [roteiro de validação do Backend](../../apps/backend/README.md#validação)
+com PostgreSQL descartável. O atalho `bun run test:demo:e2e` executa somente a
+suíte DEMO pelo runner configurado da CI. Os resultados abaixo registram a
+entrega original do card #29 do Trello.
 
 TDD: política ausente falhou no RED. Caso de timeout do pool também falhou
 antes do tratamento 503. E2E exercita API Fastify e PostgreSQL reais: snapshot,
