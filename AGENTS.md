@@ -22,7 +22,7 @@ Este arquivo estabelece os princípios invioláveis e as regras de arquitetura q
 4. **Autoridade de Senha no Painel (KDS)**:
    - A senha sequencial diária do pedido é atribuída pelo **Painel de Pedidos (KDS)** no momento em que o pedido é recebido.
    - O backend cloud DEVE aceitar e persistir a senha atribuída pelo Painel durante sincronizações e reconciliações offline.
-   - **Incremento explícito do card #31, sujeito à revisão humana do Caio**: no P0 cloud-online, o KDS inicia a solicitação autenticada. O backend calcula e atribui a senha atomicamente no PostgreSQL, por negócio e dia civil America/Sao_Paulo. A regra histórica de aceitar numeração local na reconciliação permanece uma direção offline futura, sem implementação ou validação no P0. Ver [contrato efetivo e divergência](docs/contratos/senha-diaria-kds.md).
+   - **Incremento explícito do card histórico #31 do Trello, sujeito à revisão humana do Caio**: no P0 cloud-online, o KDS inicia a solicitação autenticada. O backend calcula e atribui a senha atomicamente no PostgreSQL, por negócio e dia civil America/Sao_Paulo. A regra histórica de aceitar numeração local na reconciliação permanece uma direção offline futura, sem implementação ou validação no P0. Ver [contrato efetivo e divergência](docs/contratos/senha-diaria-kds.md).
 
 5. **Segurança e PIN do Dono**:
    - Operações sensíveis (alteração de configurações do negócio, cancelamentos e confirmação de estornos) exigem validação prévia do PIN do dono (verificado via hash bcrypt e isolamento de tenant).
@@ -33,44 +33,26 @@ Este arquivo estabelece os princípios invioláveis e as regras de arquitetura q
 
 ---
 
-## 2. Metodologia de Desenvolvimento: TDD e Qualidade de Código
+## 2. Desenvolvimento e qualidade
 
-Para a construção e modificação de código no TotemOS, os agentes e desenvolvedores devem utilizar obrigatoriamente a abordagem **TDD** e validação de linter:
+Siga o [guia de contribuição](CONTRIBUTING.md) para TDD, validação por aplicação, Git, idioma e revisão. No Backend, consulte também as [regras específicas](.agents/rules/backend.md). Consulte as [skills do repositório](.agents/skills/) quando precisar de um procedimento específico.
 
-1. **Escrever o Teste Primeiro (RED)**:
-   - Crie os arquivos de teste (ex: `bun test` no backend) codificando as regras de negócio e cenários limite antes de escrever o código da funcionalidade.
-2. **Implementar a Solução Mínima (GREEN)**:
-   - Escreva apenas o código estritamente necessário para fazer os testes passarem limpos.
-3. **Refatorar com Segurança e Linter (REFACTOR)**:
-   - Execute obrigatoriamente `bun run lint` garantindo 0 erros e 0 warnings no ESLint e formatação Prettier.
+## 3. Fontes de verdade
 
----
+- **Linear.** Fonte de verdade para planejamento, requisitos e decisões de produto. Consulte a issue e seu projeto para o escopo da entrega, conforme o [guia de contribuição](CONTRIBUTING.md).
+- **Repositório.** As invariantes deste arquivo valem para toda mudança. Os [contratos técnicos versionados](docs/contratos/) definem o comportamento acordado. Código, schema, migrações e testes mostram o que foi implementado. O [índice técnico](docs/README.md) ajuda a localizar essas referências. O [guia de contribuição](CONTRIBUTING.md) define como preparar e revisar a entrega.
+- **ADRs.** Registre e consulte as [decisões arquiteturais](docs/adr/). Use decisões aceitas como referência de arquitetura. Uma proposta aguarda decisão humana e não altera um contrato vigente.
+- **Histórico e evidências.** [Registros históricos](docs/historico/) e [evidências](docs/evidence/) documentam o contexto e o que foi observado numa revisão e num ambiente. Não definem requisitos ou contratos vigentes.
 
-## 3. Convenção de Git e Branches
+Se houver divergência entre requisito, contrato e código, descreva o ponto e encaminhe a decisão antes de alterar qualquer regra.
 
-1. **Estratégia de Branches**:
-   - `main`: Código de produção (bloqueada para push direto).
-   - `develop`: Branch principal de desenvolvimento. Novas branches de trabalho DEVEM ser criadas a partir da `develop`.
-   - Formato: `feature/<escopo>-<nome>` ou `fix/<escopo>-<nome>`.
+## 4. Limites de atuação dos agentes
 
-2. **Conventional Commits**:
-   - `<tipo>(<escopo>): <descrição no imperativo em português>`
-   - Tipos: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`.
-   - Exemplo: `feat(backend): adiciona reconciliacao de pedidos offline em lote`.
+- Trabalhe dentro do escopo autorizado. Não crie código ou inicie demandas adicionais sem solicitação.
+- Obtenha aprovação humana antes de mudar regras de negócio, contratos técnicos, decisões relevantes de arquitetura, escopo ou critérios de aceite. O merge também exige aprovação humana.
+- Preserve o trabalho local. Não execute operações destrutivas sem autorização explícita, incluindo reset que descarte mudanças, clean, exclusão de branches ou reescrita de histórico compartilhado.
+- Crie, altere, cancele ou exclua issues apenas com autorização. A mesma regra se aplica a mudanças de responsáveis, prioridades e status e à criação de projetos, milestones e labels. Respeite as automações do Linear e baseie qualquer conclusão em evidência de validação.
 
----
+## 5. Comunicação
 
-## 4. Padrões de Código e Comunicação (Unslop)
-
-- **Sem código desnecessário**: Não crie arquivos de código sem solicitação explícita do usuário.
-- **Redação Natural**: Evite clichês de IA (como "vale ressaltar", "é importante destacar", "robusto", "inovador", "tapeçaria"). Use tom direto e factual.
-- **Pontuação**: Evite travessões (—) no meio de frases. Use vírgulas ou pontos finais.
-
----
-
-## 5. Estrutura da Documentação do Repositório
-
-- **Contratos e Especificações**: Consulte o [estado atual](docs/README.md), as specs por aplicação em `docs/` e os contratos em `docs/contratos/`.
-- **Regras do Backend**: Consulte [`.agents/rules/backend.md`](.agents/rules/backend.md).
-- **Fluxo de Trabalho**: Consulte [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Skills Operacionais**: Consulte `.agents/skills/` para procedimentos de setup, migração e testes.
+Escreva de forma direta, com afirmações verificáveis, e siga a [convenção de idioma do repositório](CONTRIBUTING.md). Evite clichês e travessões no meio de frases. Consulte o [guia de desenvolvimento assistido por IA](docs/guias/desenvolvimento-assistido-por-ia.md) para registrar evidências e limites.

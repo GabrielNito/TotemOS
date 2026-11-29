@@ -1,83 +1,47 @@
-# Guia de Contribuição e Fluxo de Trabalho — TotemOS
+# Guia de contribuição do TotemOS
 
-Este documento estabelece o fluxo de trabalho obrigatório para todos os desenvolvedores e agentes de IA que contribuem para o repositório TotemOS.
+## 1. Branches e integração
 
----
+- `develop` é a base de integração. Confira a revisão remota antes de começar e crie a branch de trabalho a partir da `origin/develop` atualizada. Use um worktree isolado quando houver mudanças locais a preservar.
+- Abra PRs de trabalho para `develop`. A promoção para `main` ocorre via PR de `develop`, com aprovação humana e CI aprovada. A política do projeto proíbe push direto em `main`.
+- Use `feature/`, `fix/` ou `docs/`. Quando a mudança tiver uma issue no Linear, inclua o identificador no nome da branch. Exemplos: `feature/TOT-123-dashboard-navigation`, `fix/TOT-124-order-idempotency` e `docs/TOT-6-linear-workflow`. Sem issue associada, use o prefixo e uma descrição curta.
 
-## 1. Estratégia de Branches (Git Flow Simplificado)
+## 2. Desenvolvimento e validação
 
-O repositório opera com duas branches principais e branches temporárias de trabalho:
+Aplique TDD a mudanças de código. Escreva primeiro testes para o comportamento esperado e os cenários de erro relevantes. Execute os testes para confirmar a falha inicial (RED), faça a menor mudança que os torne verdes (GREEN) e refatore com a suíte verde. Antes do commit ou do PR, use os comandos da aplicação e confira os gates relevantes, incluindo lint sem erros ou avisos, formatação, tipagem, testes e build ou export conforme o caso.
 
-```
-[main] (Produção)
-   ▲
-   │ (Pull Request Aprovado + CI Verde)
-   │
-[develop] (Ambiente de Integração)
-   ▲
-   ├─────── feature/backend-autenticacao-jwt (Desenvolvimento)
-   └─────── fix/totem-reset-carrinho (Correções)
-```
+As referências de execução da base atual são os READMEs do [Backend](apps/backend/README.md), da [Dashboard](apps/dashboard/README.md), do [KDS](apps/kds/README.md) e do [Totem](apps/totem/README.md), os manifests de cada app e a [CI](.github/workflows/ci.yml). O Backend e a Dashboard usam Bun nas verificações da CI. Os apps móveis usam npm e Jest. Em revisão que exija apenas leitura, confira se o comando de lint usa autocorreção antes de executá-lo.
 
-1. **`main` (Produção)**:
-   - Código estável e testado. Representa o que está rodando em produção.
-   - Bloqueada para push direto. Recebe código apenas via Pull Request vindo de `develop`.
+Em mudanças exclusivamente documentais, valide escopo, links, coerência e `git diff --check`. Registre o que foi executado, as limitações e o que não se aplica. A preparação de uma instalação e CI reproduzíveis está em [TOT-7](https://linear.app/totem-os/issue/TOT-7/estabilizar-instalacao-lockfiles-e-ci-reproduzivel). A preparação do ambiente isolado de integração com PostgreSQL está em [TOT-8](https://linear.app/totem-os/issue/TOT-8/disponibilizar-ambiente-de-integracao-com-postgresql-e-secrets).
 
-2. **`develop` (Integração/Staging)**:
-   - Branch principal de desenvolvimento onde a equipe integra as funcionalidades concluídas.
-   - Onde o pipeline de CI valida a convivência de todas as novas features.
+## 3. Commits e idioma
 
-3. **Branches de Trabalho (Features & Fixes)**:
-   - `feature/<escopo>-<nome-curto>` (ex: `feature/backend-autenticacao-jwt`)
-   - `fix/<escopo>-<nome-curto>` (ex: `fix/totem-reset-carrinho`)
-   - `docs/<nome-curto>` (ex: `docs/especificacao-backend`)
+Use Conventional Commits em português, com o formato `<tipo>(<escopo>): <descrição no imperativo>`. Os tipos aceitos são `feat`, `fix`, `docs`, `refactor`, `test` e `chore`. Mantenha a primeira linha em até 72 caracteres e sem ponto final.
 
----
+Exemplos:
 
-## 2. Metodologia de Desenvolvimento (TDD)
+- `feat(backend): adiciona reconciliacao de pedidos offline em lote`
+- `docs(repo): atualiza o fluxo de contribuicao`
 
-O TotemOS adota estritamente o desenvolvimento guiado por testes (**Test-Driven Development**):
+Escreva issues, comentários, documentos, requisitos e critérios de aceite no Linear em português. Use inglês em código novo, identificadores e comentários no código, respeitando contratos e convenções existentes. Preserve identificadores legados quando a única razão para renomeá-los for o idioma.
 
-```
-    [1. RED]               [2. GREEN]              [3. REFACTOR]
-Escrever o teste    ──►  Escrever o código   ──►  Melhorar o código
- que falha primeiro        mínimo que passa        mantendo o teste verde
-```
+## 4. Pull requests e revisão
 
-1. **RED (Escrever o Teste Primeiro)**:
-   - Crie o arquivo de teste descrevendo a regra de negócio e cenários de erro antes de alterar a aplicação.
-   - Execute `bun test` para confirmar a falha inicial.
+Use o [template de PR](.github/PULL_REQUEST_TEMPLATE.md). Quando houver uma issue associada, inclua seu ID no título, por exemplo `TOT-6: integra convenções do Linear`. Inclua o link da issue e escolha uma linha de vínculo na descrição:
 
-2. **GREEN (Implementação Mínima)**:
-   - Escreva apenas o código necessário para os testes passarem.
+- `Closes TOT-123` quando o PR satisfizer integralmente os critérios de aceite da issue.
+- `Part of TOT-123` quando o PR entregar apenas uma parte do trabalho. Evite palavras de fechamento para essa issue no título e na descrição.
 
-3. **REFACTOR (Refatoração)**:
-   - Melhore o código mantendo a suíte de testes verde.
+O Linear trata os dois casos como vínculos diferentes. Um PR que usa `Part of` pode participar das transições configuradas durante a revisão, mas seu merge não aciona a transição de encerramento. As transições dependem da automação da equipe e da branch de destino. Confira a regra aplicável em **Workflows & automations** e evite atualizações manuais redundantes. [Documentação da integração GitHub no Linear](https://linear.app/docs/github)
 
----
+Antes de pedir revisão, confirme o destino do PR e o escopo do diff, registre os resultados das verificações da seção 2 e confira as invariantes em [AGENTS.md](AGENTS.md) e as regras do módulo afetado. Exclua credenciais e arquivos de ambiente privados do diff. Quando houver autorização para atualizar o Linear, registre na issue os resultados relevantes, limitações e pendências. O merge exige aprovação humana.
 
-## 3. Convenção de Commits (Conventional Commits)
+## 5. Trabalho no Linear
 
-Todas as mensagens de commit devem estar em **português**, no modo **imperativo**:
+O workspace [TotemOS](https://linear.app/totem-os) e a equipe `TOT` concentram planejamento, requisitos, prioridades, andamento e decisões de produto. Consulte o [Product Discovery](https://linear.app/totem-os/document/totemos-v1-product-discovery-e-decisoes-de-produto-2e4ce2fa7287) para decisões de produto e a issue para o escopo aprovado da entrega. As fontes técnicas e os limites dos agentes estão em [AGENTS.md](AGENTS.md).
 
-```
-<tipo>(<escopo>): <descrição direta no imperativo>
-```
+1. Antes de iniciar uma implementação associada a uma issue, consulte pelo MCP do Linear a issue e seu projeto. Leia o escopo, as dependências e os critérios de aceite. Se o MCP estiver indisponível, informe a limitação e deixe claro o que ficou sem confirmação.
+2. Compare os requisitos com os contratos e o código na base atual. Sinalize divergências e obtenha a decisão humana necessária antes de alterar regra de negócio, arquitetura ou escopo.
+3. Siga o fluxo de branch, validação e PR das seções anteriores. Use os status da equipe, que vão de `Backlog` e `Todo` a `In Progress`, `In Review` e `Done`, além de `Canceled` e `Duplicate`. A integração em `develop` e a publicação em produção são marcos distintos.
 
-### Exemplos
-- `feat(backend): adiciona rota de reconciliacao de pedidos em lote`
-- `fix(totem): corrige validacao de identificacao opcional`
-- `test(backend): adiciona teste unitario para calculo de snapshot de preco`
-- `docs(specs): atualiza diagrama de arquitetura de redes v1`
-
----
-
-## 4. Checklist Obrigatório para Pull Requests (PRs)
-
-Antes de abrir o PR ou solicitar review:
-- [ ] A branch foi criada a partir de `develop`.
-- [ ] O linter está 100% limpo sem erros ou warnings (`bun run lint`).
-- [ ] Todos os testes unitários e de integração estão passando (`bun test`).
-- [ ] O build compila sem erros (`bun run build`).
-- [ ] As regras de negócio descritas no [`AGENTS.md`](AGENTS.md) e regras do backend em `.agents/rules/backend.md` foram respeitadas.
-- [ ] Nenhum arquivo `.env` ou credencial privada foi commitado.
+Referências ao Trello identificam trabalho histórico. O card #31 do Trello registra a senha diária no P0. A [TOT-31](https://linear.app/totem-os/issue/TOT-31/exibir-posicao-aproximada-na-fila-e-estimativa-de-preparo) trata de posição na fila e estimativa de preparo.
