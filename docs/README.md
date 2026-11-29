@@ -18,6 +18,7 @@ Estado funcional do P0 na `develop` em `145ca3d`, após as PRs #38, #40 e #39. C
 | Situação | Registro |
 | --- | --- |
 | Proposta | [ADR 0001](adr/0001-contrato-operacional-p0.md), aguardando revisão humana. Liberação DEMO e senha online têm contratos de incrementos específicos vinculados acima. |
+| Proposta | [ADR 0002 · Domínio multicanal da v1](adr/0002-dominio-multicanal-v1.md), em revisão da TOT-5. Inclui fluxos transacionais, identidades e migração. |
 | Aceita | Nenhuma ADR está marcada como aceita no [diretório de ADRs](adr/) nesta revisão. |
 | Substituída | Nenhuma ADR está marcada como substituída. [Registros históricos](historico/) preservam propostas anteriores e seu contexto. |
 
