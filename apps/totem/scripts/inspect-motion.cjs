@@ -1,6 +1,7 @@
 // Decode recorded evidence with Chrome; no capture is rendered by the app.
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || "playwright");
 const sharp = require(process.env.SHARP_MODULE || "sharp");
+const { Buffer } = require("node:buffer");
 const fs = require("node:fs");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");

@@ -4,13 +4,15 @@ API NestJS com Fastify e Prisma, executada com Bun. A [spec](../../docs/backend-
 
 ## Desenvolvimento local
 
+Use Node.js 24.22.0 e Bun 1.4.4. `bun ci` instala a árvore de `bun.lock` e gera o Prisma Client no pós-instalação.
+
 1. Disponibilize um PostgreSQL local e copie [`.env.example`](.env.example) para `.env`.
 2. Ajuste `DATABASE_URL` e `DIRECT_URL` para o banco local. Defina `JWT_SECRET`, `PAIRING_CODE_PEPPER` e `DEVICE_TOKEN_PEPPER` com valores próprios.
 3. A partir de `apps/backend`, instale as dependências, aplique as migrações no banco local e suba a API.
 
 ```bash
-bun install
-bunx prisma migrate deploy
+bun ci
+bun run prisma migrate deploy
 bun run start:dev
 ```
 
@@ -22,9 +24,22 @@ A liberação DEMO começa desabilitada. Use o [contrato DEMO](../../docs/contra
 
 ```bash
 bun run lint
-bunx tsc --noEmit
-bun test
+bun run typecheck
+bun run test
 bun run build
 ```
 
-A [CI](../../.github/workflows/ci.yml) executa também as suítes `test:demo:e2e`, `test:operacao:e2e`, `test:senha:e2e`, `test:pedidos:e2e`, `test:configuracoes:e2e` e `test:invariantes:e2e`. Use PostgreSQL local dedicado chamado `totemos_demo_test`, com as migrações aplicadas e `DEMO_TEST_DATABASE_URL` apontando para essa instância.
+`lint` apenas verifica. Use `bun run lint:fix` para autocorreção e `bun run format` para formatação explícita. `bun run test` executa testes unitários e de integração com mocks pelo Bun. `bun run test:smoke` valida `GET /` pelo Fastify real com a persistência substituída, sem banco.
+
+A [CI](../../.github/workflows/ci.yml) usa o PostgreSQL 18.6 descartável. Para reproduzir o gate, use um PostgreSQL local descartável chamado `totemos_demo_test`. Confira o destino das URLs antes de migrar:
+
+- `DATABASE_URL` e `DIRECT_URL` apontam para o banco descartável.
+- `DEMO_TEST_DATABASE_URL` e `DEVICE_PAIRING_TEST_DATABASE_URL` apontam para a instância local de teste. O pareamento também aceita um banco dedicado `totemos_pairing_test` previamente migrado.
+
+```bash
+bun run prisma migrate deploy
+bun run test:e2e
+bun run prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+```
+
+`test:e2e` executa serialmente o smoke e as suítes reais de PostgreSQL, incluindo pareamento. O script encapsula `node --experimental-vm-modules` para o Jest carregar as dependências ESM do Fastify. Os atalhos por suíte, como `bun run test:pareamento:e2e`, usam o mesmo runner. Nunca use banco externo ou credenciais de produção nesses testes.

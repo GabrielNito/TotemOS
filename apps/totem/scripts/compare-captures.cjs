@@ -1,5 +1,6 @@
 // Evidence only: never imported by the application.
 const sharp = require(process.env.SHARP_MODULE || "sharp");
+const { Buffer } = require("node:buffer");
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");

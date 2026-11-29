@@ -12,6 +12,8 @@ O fluxo online registra o pedido, acompanha a fila, atribui senha e registra pre
 
 ## Executar localmente
 
+Use Node.js **24.22.0** (arquivo [`.node-version`](.node-version)), que inclui npm **11.19.1**, e Bun **1.4.4**. No Backend e na Dashboard, rode `bun ci` com o `bun.lock` do app. No Totem e no KDS, rode `npm ci` com o `package-lock.json` do app. Execute os comandos dentro do diretório de cada aplicação.
+
 O [guia de reprodução do P0](docs/guias/guia-reproducao-p0.md) cobre o roteiro DEMO com as quatro aplicações e PostgreSQL descartável.
 
 | Aplicação | Diretório | Guia |
