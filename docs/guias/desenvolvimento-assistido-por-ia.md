@@ -1,18 +1,13 @@
 # Desenvolvimento assistido por IA no TotemOS
 
-O [card #25](https://trello.com/c/xiUHJr2M) registra como a equipe conduz o trabalho assistido por IA na P0. O [roadmap](https://trello.com/c/iKSJ1R4J) define escopo, responsáveis e critérios de aceite. Por exemplo, o [card #38](https://trello.com/c/alj6WGQj) registra a entrega parcial do assistente, o [PR #25](https://github.com/GabrielNito/TotemOS/pull/25) e a dependência dos contratos de configuração. O [PR #33](https://github.com/GabrielNito/TotemOS/pull/33) integrou depois as configurações persistidas ao assistente.
-
 ## Da tarefa à revisão
 
-1. O responsável identifica o card, confere os contratos vigentes e compara o código com a `develop` atual. O Codex pode ler o repositório, localizar mudanças relacionadas e ajudar a identificar o menor incremento necessário.
-2. A equipe cria uma branch de trabalho a partir de `develop`. Um worktree separado permite executar testes e preparar a entrega enquanto outro checkout mantém suas alterações. O [guia de contribuição](../../CONTRIBUTING.md) descreve os nomes de branches, commits e o destino dos PRs.
-3. O trabalho de código segue RED → GREEN → refatoração. Primeiro vem um teste que falha pela regra em falta. Depois vem a mudança mínima e a nova execução. O agente pode preparar o teste e a implementação, rodar a suíte e registrar resultados. Em seguida, a equipe confere o diff, o lint, a tipagem e o build.
-4. A [CI](../../.github/workflows/ci.yml) valida Backend, Dashboard, Totem e KDS. O PR dá à equipe um ponto de revisão para verificar o escopo e comparar os resultados com os critérios do card. A pessoa responsável decide se a entrega está pronta para merge e se o card pode ser encerrado.
+O Linear concentra as demandas atuais da equipe. Siga o [guia de contribuição](../../CONTRIBUTING.md) para consultar a issue e seu projeto, comparar o aceite com a base remota e preparar a branch e o PR. Use [AGENTS.md](../../AGENTS.md) para localizar contratos e invariantes e reconhecer quais decisões precisam de aprovação humana.
 
-## Instruções e evidência
+Antes de editar, confira o status do checkout e a revisão remota. Se houver trabalho local a preservar, faça a entrega em um worktree isolado. Use o diff final para confirmar que apenas o escopo autorizado mudou. Se aparecer uma divergência entre requisito, contrato e implementação, registre o ponto e encaminhe a decisão conforme os limites de [AGENTS.md](../../AGENTS.md).
 
-O [AGENTS.md](../../AGENTS.md) orienta mudanças assistidas e registra regras como isolamento por negócio, preço snapshot, autorização por dispositivo e liberação DEMO com PIN. As [regras do Backend](../../.agents/rules/backend.md) complementam as exigências de validação, tipagem, segurança e testes.
+## Evidências da entrega
 
-O registro de uma execução deve indicar a revisão do código, o ambiente, o cenário e o resultado observado. Uma suíte automatizada cobre os casos que executou. Capturas de interface com respostas de teste comprovam a renderização naquele cenário. O [registro histórico do assistente](../evidence/dashboard-primeira-configuracao/README.md) descreve os limites dessa cobertura. Homologação em equipamento dedicado exige evidência do equipamento, da versão e do modo de gerenciamento usados.
+Registre revisão, ambiente, cenário, verificações, resultados e limitações. Se uma suíte usar respostas simuladas, indique que comportamento foi validado nesse cenário. Para evidência em equipamento físico, identifique o aparelho, a versão instalada e o modo de gerenciamento. Use dados de teste e retire credenciais, tokens, PINs e dados pessoais dos registros. Use essas evidências na revisão humana de permissões, isolamento de tenant e aceite da demonstração, conforme o escopo.
 
-Cabe à equipe humana aprovar mudanças de contrato, avaliar permissões e isolamento, revisar os PRs e aceitar a demonstração. Resultados automatizados e relatos do agente servem como insumos para essas decisões. Registre somente evidências sanitizadas, sem credenciais, tokens, PINs ou dados pessoais.
+O [registro histórico do assistente de configuração](../evidence/dashboard-primeira-configuracao/README.md) mostra o alcance de uma validação do P0. Os cards [#25](https://trello.com/c/xiUHJr2M) e [#38](https://trello.com/c/alj6WGQj) do Trello são referências históricas desse período. O [PR #25](https://github.com/GabrielNito/TotemOS/pull/25) entregou parte do assistente e o [PR #33](https://github.com/GabrielNito/TotemOS/pull/33) integrou as configurações persistidas. O [guia de contribuição](../../CONTRIBUTING.md) explica como distinguir essas referências dos IDs atuais.
