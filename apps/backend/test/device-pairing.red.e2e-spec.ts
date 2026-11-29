@@ -131,6 +131,19 @@ if (!testDatabaseUrl) {
     });
   });
 } else {
+  const target = URL.canParse(testDatabaseUrl)
+    ? new URL(testDatabaseUrl)
+    : null;
+  if (
+    !target ||
+    !['postgresql:', 'postgres:'].includes(target.protocol) ||
+    !['localhost', '127.0.0.1', '[::1]'].includes(target.hostname) ||
+    !['/totemos_demo_test', '/totemos_pairing_test'].includes(target.pathname)
+  ) {
+    throw new Error(
+      'DEVICE_PAIRING_TEST_DATABASE_URL deve apontar para um PostgreSQL local de testes dedicado.',
+    );
+  }
   process.env.DATABASE_URL = testDatabaseUrl;
   process.env.DIRECT_URL = testDatabaseUrl;
   process.env.JWT_SECRET = testJwtSecret;

@@ -5,6 +5,8 @@ Use development build. Expo Go não é ambiente suportado.
 
 ## Executar
 
+Use Node.js 24.22.0 com npm 11.19.1. O `npm ci` instala as versões de `package-lock.json`.
+
 ```powershell
 npm ci
 $env:EXPO_PUBLIC_API_URL = "http://<ip-acessivel-do-backend>:3001"
@@ -141,10 +143,10 @@ Referências consultadas: [SDK 57](https://docs.expo.dev/versions/v57.0.0/),
 npm run lint
 npm run typecheck
 npm test -- --runInBand
-npx expo export --platform android --output-dir dist/ci --clear --max-workers 2
+npm run export:android -- --output-dir dist/ci
 ```
 
-A CI executa os mesmos comandos no job dedicado KDS, sem credenciais produtivas.
+A CI executa os mesmos comandos no job dedicado KDS, sem credenciais produtivas. `lint` apenas verifica. Use `npm run lint:fix` para autocorreção explícita.
 Testes Jest cobrem sessão, contratos, paginação, idempotência, recuperação,
 transições, erros, foco/background do controlador e controles acessíveis do card.
 Resultados do #23 nas [evidências da fila operacional](../../docs/evidence/kds-fila-operacional/README.md).

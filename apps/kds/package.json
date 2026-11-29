@@ -46,12 +46,15 @@
     "android": "expo run:android",
     "ios": "expo start --dev-client --ios",
     "web": "expo start --web",
-    "lint": "expo lint",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "lint:fix": "eslint . --fix",
+    "export:android": "expo export --platform android --clear --max-workers 2"
   },
   "jest": {
     "preset": "jest-expo"
   },
-  "private": true
+  "private": true,
+  "packageManager": "npm@11.19.1"
 }
