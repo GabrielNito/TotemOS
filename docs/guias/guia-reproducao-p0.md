@@ -66,4 +66,4 @@ O [registro de primeiro uso](../evidence/primeiro-uso-p0/README.md) reúne o ens
 
 ## Limites da demonstração
 
-O modo conectado usa API, banco, pedidos e dispositivos reais com dados sintéticos. A prévia visual do Totem, `EXPO_PUBLIC_KIOSK_PREVIEW=1`, usa dados simulados. A autorização DEMO permite preparo e entrega em ambiente isolado sem cobrança. O Lock Task dedicado requer Android gerenciado e DPC autorizado. A fixação de tela é um modo distinto do Android. Pagamento real, Point, mesas, impressão e operação LAN/offline completa estão fora da P0.
+O modo conectado usa API, banco, pedidos e dispositivos reais com dados sintéticos. A prévia visual do Totem, `EXPO_PUBLIC_KIOSK_PREVIEW=1`, usa dados simulados. A autorização DEMO permite preparo e entrega em ambiente isolado sem cobrança. O Lock Task dedicado requer Android gerenciado e DPC autorizado. A fixação de tela é um modo distinto do Android. Pagamento real, Point, mesas, impressão e venda offline autorizada estão fora do contrato atual. O [ensaio LAN separado](teste-contingencia-lan.md) verifica somente recepção e reconciliação de tentativas.

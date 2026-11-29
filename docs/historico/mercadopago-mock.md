@@ -1,9 +1,6 @@
----
-name: mercadopago-mock
-description: Procedimento para simular disparos da Point API do Mercado Pago e testar webhooks assíncronos de confirmação de pagamento e estorno.
----
+# Proposta histórica de mock do Mercado Pago Point
 
-# Runbook — Teste de Webhooks do Mercado Pago Point
+> Arquivado da antiga skill `.agents/skills/mercadopago-mock/SKILL.md`. A rota de webhook abaixo não existe na API integrada. O corpo original é mantido para rastrear a proposta. Para exercitar cozinha sem cobrança, use o [contrato DEMO](../contratos/liberacao-demo.md). A confirmação financeira está na [TOT-20](https://linear.app/totem-os/issue/TOT-20/validar-webhooks-e-reconciliar-confirmacao-financeira).
 
 Este procedimento descreve como simular a aprovação e estorno de pagamentos da maquininha Point física durante o desenvolvimento local.
 

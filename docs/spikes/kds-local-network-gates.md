@@ -1,6 +1,6 @@
 # Gates: KDS LAN spike
 
-> Registro da execução do [spike LAN](kds-local-network.md).
+> Registro histórico da execução do [spike LAN](kds-local-network.md). `GATES.md` e os caminhos de máquina abaixo pertencem à rodada original. Para a validação atual, use o [roteiro de laboratório](../guias/teste-contingencia-lan.md).
 
 
 OWNS: apps/kds/**, apps/totem/**, docs/spikes/kds-local-network.md, GATES.md

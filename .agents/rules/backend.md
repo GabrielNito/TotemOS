@@ -6,7 +6,7 @@ Diretrizes obrigatórias para o desenvolvimento e manutenção na aplicação `a
 
 ## 1. Stack e Infraestrutura
 
-- **Runtime**: Bun (`bun test`, `bun run build`, `bun run lint`).
+- **Runtime e checks**. Use as versões e os scripts do [README do Backend](../../apps/backend/README.md). A suíte de rotina usa `bun run test`. O E2E usa `bun run test:e2e`, com Node/Jest e PostgreSQL descartável conforme a [CI](../../.github/workflows/ci.yml).
 - **Framework**: NestJS com **FastifyAdapter** (`@nestjs/platform-fastify`).
 - **Banco de Dados**: PostgreSQL (Neon DB) gerenciado via **Prisma ORM**.
   - O `schema.prisma` deve utilizar `url = env("DATABASE_URL")` e `directUrl = env("DIRECT_URL")` para compatibilidade com pooler pgBouncer e migrações DDL.
@@ -33,19 +33,13 @@ Diretrizes obrigatórias para o desenvolvimento e manutenção na aplicação `a
 ## 4. Segurança e Hardening
 
 - **Rate Limiting**: Aplicar `@Throttle({ default: { limit: 5, ttl: 60000 } })` em endpoints de autenticação e validações sensíveis (como PIN do dono e login).
-- **Isolamento de Tenant**: Todo endpoint de mutação ou verificação de tenant deve validar explicitamente se o `user.negocioId` do token JWT confere com o `negocioId` do recurso solicitado.
+- **Isolamento de tenant**. Aplique o [isolamento do repositório](../../AGENTS.md#1-regras-invioláveis-de-negócio-non-negotiables) com o `negocioId` da identidade autenticada, humana ou de dispositivo. Valide o escopo do recurso também em mutações e vínculos.
 - **Cabeçalhos de Segurança**: Registrar `@fastify/helmet` no bootstrap da aplicação.
 - **Segredos e Variáveis de Ambiente**: Proibido utilizar strings de fallback hardcoded para `JWT_SECRET`. Se a variável não estiver presente no ambiente, a inicialização deve falhar de forma explícita.
-- **CORS Restritivo**: Configurar origens permitidas via variável `CORS_ALLOWED_ORIGINS` com credenciais ativadas.
+- **CORS restritivo**. Preserve a exigência de origens explícitas e credenciais habilitadas. O [bootstrap atual](../../apps/backend/src/main.ts) lê `ALLOWED_ORIGINS` e soma origens padrão em produção. A política efetiva permanece mais ampla que a exigida. A revisão de configuração por ambiente pertence à [TOT-17](https://linear.app/totem-os/issue/TOT-17/proteger-contratos-publicos-e-isolamento-entre-operacoes).
 
 ---
 
 ## 5. Qualidade de Código, Linter e TDD
 
-- **Linter Obrigatório**: Antes de finalizar qualquer alteração, executar obrigatoriamente:
-  ```bash
-  bun run lint
-  ```
-  O código deve passar com **0 erros e 0 warnings** no ESLint.
-- **Formatação**: Código formatado estritamente de acordo com o `.prettierrc` (padrão 80 caracteres com trailing comma).
-- **TDD**: Escrever os testes unitários (`bun test`) primeiro (*RED*), implementar a solução mínima (*GREEN*) e refatorar (*REFACTOR*).
+Siga o [guia de contribuição](../../CONTRIBUTING.md#2-desenvolvimento-e-validação) para TDD e validação. Em mudanças de código, execute `bun run lint` com zero erros e avisos. O script de lint verifica sem escrever. A formatação segue a configuração Prettier do Backend.

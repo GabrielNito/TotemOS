@@ -17,6 +17,10 @@ Aplicativo Android em landscape para a cozinha e a retirada, feito com React Nat
 
 [Comportamento e testes do #32](evidence/kds-resiliencia/README.md)
 
+## Caixa local do Totem
+
+Na indisponibilidade da API, o KDS pode receber tentativas pela LAN e guardá-las fora da fila. O recibo local não altera senha, preparo ou pagamento. Na retomada, o KDS envia a caixa ao backend e retira as chaves confirmadas. A fila cloud e o diário de transições mantêm seus próprios estados. [Contrato e limites](contratos/reconciliacao-lan.md) · [Ensaio físico](evidence/kds-offline-lan/README.md)
+
 ## Limites
 
-As rotas web de pareamento e fila exibem orientação para Android. LAN usa apenas rotas diagnósticas de desenvolvimento. O spike testou componentes isolados e ficou inconclusivo para dois Androids entre si. Envio de pedidos offline, emissão local de senhas, cancelamento e estorno ficam pendentes. O laboratório registrou recuperação de rede e de processo em dois AVDs Android 16 com API real. O smoke em aparelho KDS ARM64 e o aceite do ambiente remoto ainda estão pendentes. [Spike LAN](spikes/kds-local-network.md) · [Card #40](https://trello.com/c/KTkrIl4Z) · [Card #41](https://trello.com/c/6JbgEgg4)
+As rotas web de pareamento e fila exibem orientação para Android. O spike v1 registra a pesquisa diagnóstica. A recepção e a reconciliação v2 foram exercitadas em dois Galaxy A54. A homologação operacional de dois KDS físicos em rede oscilante, a numeração local, o cancelamento, o estorno e a autorização comercial offline permanecem pendentes. [Spike histórico](spikes/kds-local-network.md) · [Card #40 do Trello](https://trello.com/c/KTkrIl4Z) · [Card #41 do Trello](https://trello.com/c/6JbgEgg4)

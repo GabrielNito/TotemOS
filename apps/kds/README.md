@@ -1,7 +1,7 @@
 # TotemOS KDS
 
 Painel de cozinha Android em landscape, Expo SDK 57 / React Native / NativeWind.
-Use development build. Expo Go não é ambiente suportado.
+Use development build. Expo Go não é ambiente suportado. A [spec do KDS](../../docs/painel-SPEC.md) descreve a fila cloud e a recepção local de tentativas.
 
 ## Executar
 
@@ -120,6 +120,10 @@ com aviso sem modal. Recuperações fora da fila aparecem no aviso global. Uma
 intenção incerta bloqueia ações globalmente nesta entrega conservadora. Não há
 fallback fictício, suporte offline completo ou mutação financeira no KDS.
 
+## Recepção local em laboratório
+
+A caixa LAN guarda tentativas do Totem fora da fila. Receber ou reconciliar uma tentativa não confirma pagamento, não autoriza preparo e não emite senha. Para ensaiar a queda da API e a retomada com Wi-Fi ativo, siga o [roteiro LAN](../../docs/guias/teste-contingencia-lan.md). A [evidência em dois Galaxy A54](../../docs/evidence/kds-offline-lan/README.md) registra o alcance da validação física.
+
 ## Arquitetura
 
 - src/app/pedidos.tsx: composição e estados de sessão.
@@ -155,8 +159,7 @@ Auditoria, cenários e resultados do #32 em
 
 ## Roteiro para Android físico e API real
 
-1. Provisionar e revisar o banco DEMO isolado conforme card #41. Aplicar nesse
-   destino as migrações #29/#30/#31 e configurar o backend segundo o [contrato DEMO](../../docs/contratos/liberacao-demo.md).
+1. Prepare o banco isolado e aplique as migrações versionadas conforme o [guia P0](../../docs/guias/guia-reproducao-p0.md). Configure o backend segundo o [contrato DEMO](../../docs/contratos/liberacao-demo.md).
 2. Conectar dois Android, confirmar em adb devices, instalar development
    builds e parear dois PAINÉIS do mesmo negócio de ensaio.
 3. Criar pedidos pelo Totem e liberar como DONO/PIN na API isolada. Incluir um
@@ -167,11 +170,4 @@ Auditoria, cenários e resultados do #32 em
    replay com mesma UUID. Revogar dispositivo e verificar retorno ao pareamento.
 6. Colocar em background e retomar; conferir atualização sem alertar a fila inicial.
 
-Nesta entrega #32, adb devices não encontrou aparelhos e não havia ambiente DEMO
-isolado provisionado para homologação. Não foi usado Neon operacional, nem ativado
-DEMO em produção.
-Export não comprova instalação, teste físico ou funcionamento integrado real.
-
-Fora do escopo: LAN, mDNS, WebSocket, offline completo, impressão, pagamentos,
-cancelamento/estorno. #32 implementa resiliência online de múltiplos KDS;
-#41 mantém provisionamento isolado e validação física/integrada operacional.
+O [relato histórico de resiliência](../../docs/evidence/kds-resiliencia/README.md) registra o escopo e os resultados do card #32. Export valida bundle Android. Instalação, homologação física e integração têm verificações próprias. Pagamento, cancelamento, estorno, impressão e autorização comercial offline permanecem pendentes.

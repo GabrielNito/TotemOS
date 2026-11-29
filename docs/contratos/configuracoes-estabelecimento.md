@@ -37,6 +37,7 @@ Card: [#36](https://trello.com/c/HS95JVaq). Roadmap: [trello.com/c/iKSJ1R4J](htt
   - `mensagemBoasVindas`: texto até 200 caracteres ou `null`
   - `pagamentoPointConfigurado`: booleano
   - `pagamentoOfflineOperacional`: `false`
+  - `lanCredential`: credencial compartilhada por negócio, descrita no [contrato de pareamento](device-pairing-contract.md#credencial-lan).
 
 O Totem usa o modo de identificação e a mensagem. A projeção de tempo padrão
 não determina as faixas de espera do KDS. `pagamentoPointConfigurado` indica

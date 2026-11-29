@@ -16,9 +16,9 @@ bun run prisma migrate deploy
 bun run start:dev
 ```
 
-A API usa a porta 3001 por padrão. Consulte `/reference` para Scalar ou `/swagger-json` para o contrato OpenAPI. `ALLOWED_ORIGINS` controla origens adicionais em produção. O exemplo ainda lista `MP_ACCESS_TOKEN` para a integração futura.
+A API usa a porta 3001 por padrão. Consulte `/reference` para Scalar ou `/swagger-json` para o contrato OpenAPI. `ALLOWED_ORIGINS` controla origens adicionais em produção. O exemplo ainda lista `MP_ACCESS_TOKEN` como referência para integração futura. Esta base não integra cobrança Point, confirmação por webhook, cancelamento ou estorno.
 
-A liberação DEMO começa desabilitada. Use o [contrato DEMO](../../docs/contratos/liberacao-demo.md) para configurar um banco isolado e tenants de ensaio.
+O [contrato LAN](../../docs/contratos/reconciliacao-lan.md) descreve a recepção local de tentativas e sua reconciliação pelo PAINEL. A liberação DEMO começa desabilitada. Use o [contrato DEMO](../../docs/contratos/liberacao-demo.md) para configurar um banco isolado e tenants de ensaio.
 
 ## Validação
 
@@ -31,10 +31,10 @@ bun run build
 
 `lint` apenas verifica. Use `bun run lint:fix` para autocorreção e `bun run format` para formatação explícita. `bun run test` executa testes unitários e de integração com mocks pelo Bun. `bun run test:smoke` valida `GET /` pelo Fastify real com a persistência substituída, sem banco.
 
-A [CI](../../.github/workflows/ci.yml) usa o PostgreSQL 18.6 descartável. Para reproduzir o gate, use um PostgreSQL local descartável chamado `totemos_demo_test`. Confira o destino das URLs antes de migrar:
+A [CI](../../.github/workflows/ci.yml) usa o PostgreSQL 18.6 descartável. Para reproduzir o gate, provisione um PostgreSQL local descartável chamado `totemos_demo_test`, separado de dados de desenvolvimento ou de ensaios em curso. Confira o destino das URLs antes de migrar.
 
 - `DATABASE_URL` e `DIRECT_URL` apontam para o banco descartável.
-- `DEMO_TEST_DATABASE_URL` e `DEVICE_PAIRING_TEST_DATABASE_URL` apontam para a instância local de teste. O pareamento também aceita um banco dedicado `totemos_pairing_test` previamente migrado.
+- `DEMO_TEST_DATABASE_URL` e `DEVICE_PAIRING_TEST_DATABASE_URL` apontam explicitamente para a instância local de teste. As suítes de banco rejeitam destinos fora dos nomes e hosts locais admitidos e não usam `DATABASE_URL` operacional como fallback. O pareamento também aceita um banco dedicado `totemos_pairing_test` previamente migrado.
 
 ```bash
 bun run prisma migrate deploy

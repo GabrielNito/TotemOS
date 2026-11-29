@@ -28,8 +28,8 @@ Content-Type: application/json
 ```
 
 Somente `PENDENTE → EM_PREPARO → PRONTO → ENTREGUE`. A senha precisa estar
-atribuída; esta entrega não emite números, não atribui senha no GET e não
-implementa o card #31. Body estrito, sem campos extras. Não há liberação,
+atribuída pelo [fluxo próprio de senha](senha-diaria-kds.md). O GET não atribui
+números. O corpo é estrito, sem campos extras. Não há liberação,
 cancelamento ou estorno pelo PATCH. Ações rotineiras de preparo/entrega não
 pedem PIN; a liberação DEMO mantém DONO/PIN e as proteções do #29.
 
@@ -40,6 +40,7 @@ pedem PIN; a liberação DEMO mantém DONO/PIN e as proteções do #29.
     "id": "11111111-1111-4111-8111-111111111111",
     "status": "EM_PREPARO",
     "senha": 12,
+    "dataOperacional": "2026-11-01",
     "versao": 3,
     "demo": true,
     "demoAmbiente": "ensaio",
@@ -82,10 +83,9 @@ e ambiente, sem tentativa financeira vinculada. Nenhum `Pagamento APROVADO`
 é fabricado ou exigido para DEMO. Status isolado não prova liberação.
 
 Pedidos sem essa evidência ficam fora da fila e não podem avançar pelo PATCH.
-Pagamento real/webhook, offline e autorização de mesa continuam fora do escopo.
-Essas fontes precisarão de evidência própria na política de autorização;
-não devem ser simuladas com status ou acopladas à obrigatoriedade de pagamento
-em um futuro modo mesa. Não há cobrança nem regra de mesa implementada aqui.
+A [recepção e reconciliação LAN](reconciliacao-lan.md) preservam a tentativa
+fora da fila. Pagamento comercial, autorização offline e regras de mesa
+continuam sem implementação neste fluxo e exigem contratos próprios.
 
 `GET /pedidos/fila?limite=50&cursor=...` aceita apenas esses dois parâmetros.
 Limite inteiro de 1 a 100, padrão 50. Cursor base64url validado com tenant,
@@ -93,7 +93,7 @@ criação e ID; outro negócio ou formato inválido retorna 400. Ordenação asc
 por criação/ID, sem filtro de dia, incluindo pedidos antigos ainda abertos.
 Resposta `{pedidos, proximoCursor}`; refazer a primeira página em cada ciclo,
 pois não há snapshot entre páginas. Somente PENDENTE/EM_PREPARO/PRONTO
-autorizados, inclusive PRONTO com senha nula para futura numeração #31.
+autorizados, inclusive PRONTO com senha nula para solicitação pelo PAINEL.
 Projeção com itens/adicionais/escolhas, versão e marca DEMO, sem pagamentos.
 
 Também são restritos os GETs legados do PAINEL: listagem aplica elegibilidade
@@ -104,8 +104,8 @@ acesso a esses GETs completos.
 Acompanhamento filtra simultaneamente ID, negócio e dispositivo criador.
 Retorna ID/status/senha/versão, marca/ambiente DEMO, valor total persistido
 em string decimal e autorização DEMO ou null. Não inclui itens, identificação
-do cliente, pagamentos ou trilha interna. Senha nula é válida antes do #31.
-Não expõe `dataOperacional`: a numeração e sua data pertencem ao card #31.
+do cliente, pagamentos ou trilha interna. `dataOperacional` e `senha` são
+nulas antes da primeira atribuição. Consulte o [contrato de senha](senha-diaria-kds.md).
 
 ### Erros
 
@@ -117,24 +117,11 @@ Deadlock/conflito transacional pode repetir até três vezes; timeout incerto n�
 é repetido pelo servidor. Cliente preserva a mesma chave para recuperar resultado.
 Erros inesperados de integridade retornam 500 e fazem rollback, sem sucesso parcial.
 
-## Validação e reprodução
+## Reprodução e evidência histórica
 
-PostgreSQL local dedicado `totemos_demo_test`, sem fallback para credenciais
-operacionais. `DEMO_TEST_DATABASE_URL` deve apontar explicitamente para esse
-banco. As migrações foram aplicadas somente no contêiner local de teste.
-
-```powershell
-$env:DEMO_TEST_DATABASE_URL='<conexao PostgreSQL local totemos_demo_test>'
-$env:DATABASE_URL=$env:DEMO_TEST_DATABASE_URL
-$env:DIRECT_URL=$env:DATABASE_URL
-bunx prisma migrate deploy
-bun test
-bun run test:demo:e2e
-bun run test:operacao:e2e
-bun run lint
-bunx tsc --noEmit
-bun run build
-```
+Use o [roteiro de validação do Backend](../../apps/backend/README.md#validação)
+com PostgreSQL descartável. A suíte específica é `bun run test:operacao:e2e`.
+Os resultados abaixo são do card histórico #30 do Trello.
 
 RED inicial: oito cenários E2E falharam por ausência das rotas. Outro RED
 confirmou que falha de conexão na fila precisava de tradução para 503.
