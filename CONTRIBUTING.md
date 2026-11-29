@@ -10,9 +10,11 @@
 
 Aplique TDD a mudanças de código. Escreva primeiro testes para o comportamento esperado e os cenários de erro relevantes. Execute os testes para confirmar a falha inicial (RED), faça a menor mudança que os torne verdes (GREEN) e refatore com a suíte verde. Antes do commit ou do PR, use os comandos da aplicação e confira os gates relevantes, incluindo lint sem erros ou avisos, formatação, tipagem, testes e build ou export conforme o caso.
 
-As referências de execução da base atual são os READMEs do [Backend](apps/backend/README.md), da [Dashboard](apps/dashboard/README.md), do [KDS](apps/kds/README.md) e do [Totem](apps/totem/README.md), os manifests de cada app e a [CI](.github/workflows/ci.yml). O Backend e a Dashboard usam Bun nas verificações da CI. Os apps móveis usam npm e Jest. Em revisão que exija apenas leitura, confira se o comando de lint usa autocorreção antes de executá-lo.
+Use as versões de Node.js, npm e Bun fixadas no [README do repositório](README.md). No Backend e na Dashboard, instale com `bun ci` e rode a suíte de rotina com `bun run test`. No KDS e no Totem, use `npm ci` e `npm test -- --runInBand`. O script `lint` verifica o código sem alterá-lo. Use `lint:fix` quando quiser aplicar correções automáticas.
 
-Em mudanças exclusivamente documentais, valide escopo, links, coerência e `git diff --check`. Registre o que foi executado, as limitações e o que não se aplica. A preparação de uma instalação e CI reproduzíveis está em [TOT-7](https://linear.app/totem-os/issue/TOT-7/estabilizar-instalacao-lockfiles-e-ci-reproduzivel). A preparação do ambiente isolado de integração com PostgreSQL está em [TOT-8](https://linear.app/totem-os/issue/TOT-8/disponibilizar-ambiente-de-integracao-com-postgresql-e-secrets).
+Os READMEs do [Backend](apps/backend/README.md), da [Dashboard](apps/dashboard/README.md), do [KDS](apps/kds/README.md) e do [Totem](apps/totem/README.md) detalham os comandos de cada app. A [CI](.github/workflows/ci.yml) executa `bun run test:e2e` no Backend após aplicar as migrações em um PostgreSQL isolado.
+
+Em mudanças exclusivamente documentais, valide escopo, links, coerência e `git diff --check`. Registre o que foi executado, as limitações e o que não se aplica. A [TOT-7](https://linear.app/totem-os/issue/TOT-7/estabilizar-instalacao-lockfiles-e-ci-reproduzivel) registra as mudanças que tornaram a instalação e a CI reproduzíveis. A preparação do ambiente isolado de integração com PostgreSQL está em [TOT-8](https://linear.app/totem-os/issue/TOT-8/disponibilizar-ambiente-de-integracao-com-postgresql-e-secrets).
 
 ## 3. Commits e idioma
 
