@@ -18,11 +18,10 @@ Estado funcional do P0 na `develop` em `145ca3d`, após as PRs #38, #40 e #39. C
 | Situação | Registro |
 | --- | --- |
 | Proposta | [ADR 0001](adr/0001-contrato-operacional-p0.md), aguardando revisão humana. Liberação DEMO e senha online têm contratos de incrementos específicos vinculados acima. |
-| Proposta | [ADR 0002 · Domínio multicanal da v1](adr/0002-dominio-multicanal-v1.md), em revisão da TOT-5. Inclui fluxos transacionais, identidades e migração. |
-| Aceita | Nenhuma ADR está marcada como aceita no [diretório de ADRs](adr/) nesta revisão. |
+| Aceita para a v1 | [ADR 0002 · Domínio multicanal da v1](adr/0002-dominio-multicanal-v1.md). Formalização em revisão na PR #42. Inclui fluxos, identidades, migração e interfaces com DevOps. Meios financeiros condicionados à TOT-9. |
 | Substituída | Nenhuma ADR está marcada como substituída. [Registros históricos](historico/) preservam propostas anteriores e seu contexto. |
 
-A [TOT-5](https://linear.app/totem-os/issue/TOT-5/definir-contratos-de-negocio-operacao-e-pedido-multicanal) investiga a arquitetura v1. A [TOT-33](https://linear.app/totem-os/issue/TOT-33/consolidar-sincronizacao-alertas-e-seguranca-dos-dispositivos-kds) acompanha os limites da contingência, e a [TOT-34](https://linear.app/totem-os/issue/TOT-34-estabelecer-design-system-e-arquitetura-de-navegacao-da-dashboard) acompanha o design system. Consulte o [inventário TOT-63](historico/inventario-documental-tot-63.md) para a revisão de classificação e a proposta de ponte com o Linear.
+A [TOT-5](https://linear.app/totem-os/issue/TOT-5/definir-contratos-de-negocio-operacao-e-pedido-multicanal) registra a aprovação conceitual da arquitetura v1 e acompanha a revisão final da PR #42. A [TOT-33](https://linear.app/totem-os/issue/TOT-33/consolidar-sincronizacao-alertas-e-seguranca-dos-dispositivos-kds) acompanha os limites da contingência, e a [TOT-34](https://linear.app/totem-os/issue/TOT-34-estabelecer-design-system-e-arquitetura-de-navegacao-da-dashboard) acompanha o design system. Consulte o [inventário TOT-63](historico/inventario-documental-tot-63.md) para a revisão de classificação e a proposta de ponte com o Linear.
 
 ## Recursos por aplicação
 

@@ -1,6 +1,6 @@
 # Identidades e permissões da v1
 
-**Anexo da [ADR 0002](../0002-dominio-multicanal-v1.md) · Proposed**
+**Anexo da [ADR 0002](../0002-dominio-multicanal-v1.md) · Decisões da v1**
 
 ## Fronteiras de identidade
 
@@ -30,26 +30,30 @@ Produto aprovou os papéis padrão Proprietário, Gerente, Caixa, Cozinha e Reti
 
 A alteração operacional de demanda por gestor pressupõe permissão. A aprovação de produto para esse controle não modifica o requisito atual de DONO/PIN para ações sensíveis. TotemOS continua verificando tais requisitos conforme norma vigente até a revisão específica. A [TOT-27][i27] e a [TOT-37][i37] detalham criação/edição de papéis customizados, a experiência de configuração, gestão de credencial e escopos delegáveis. A [TOT-45][i45] define os recebimentos presenciais.
 
-**Precedência candidata.** Começar sem permissão. Verificar identidade, vínculo vigente, negócio, operação, dispositivo e modo para a ação. Aplicar guardas protegidas de estado, credencial ou autoridade antes de combinar papéis/overrides. Somar permissões dos papéis aplicáveis naquele escopo e considerar negações explícitas. Para o override individual, `HERDAR` conserva a avaliação, `PERMITIR` adiciona uma capacidade delegável e `NEGAR` retira. A negação explícita aplicável prevalece, inclusive sobre allow acumulado. Override permanece limitado à ação, ao escopo e às guardas. A precedência é proposta para revisão, e não muda os papéis do P0. O backend revalida tudo para leituras privadas e comandos autorizados. UI representa a permissão efetiva e sua origem.
+A API calcula a permissão efetiva nesta ordem:
 
-**Limites de delegação.** Proposta de impedir que um gerente eleve o próprio poder, conceda acima do que pode delegar, alcance outra operação ou remova o último proprietário. Separar capacidade de executar de capacidade de delegar. Tratar a última propriedade e concessão concorrente na transação. Registrar quem alterou, escopo, antes/depois, motivo, versão e instante. Invalidar ou revalidar sessões já emitidas após downgrade, mudança de escopo ou revogação, inclusive diante de resposta de login anterior ou troca de operação.
+1. Validar identidades, vínculo vigente, negócio, operação, dispositivo e modo aplicáveis. Aplicar guardas de segurança, estado, credencial reforçada e autoridade exclusiva. Qualquer falha veta a ação.
+2. Considerar apenas papéis e regras individuais aplicáveis à ação e ao escopo. Uma negação explícita aplicável veta tanto concessões por papel quanto concessões individuais.
+3. Na ausência de veto, combinar as permissões concedidas pelos papéis aplicáveis e as concessões individuais delegáveis. `HERDAR` conserva a avaliação dos papéis, `PERMITIR` só concede capacidade delegável e `NEGAR` é veto explícito. Sem concessão, negar.
+
+**Delegação e revogação.** Executar e delegar são poderes distintos. O backend impede autoelevação, concessão além do poder delegável, alcance fora da operação autorizada e remoção do último proprietário. Proteger poderes exclusivos do proprietário. Tratar alterações concorrentes com as mesmas guardas no commit. Registrar autoria autenticada, escopo, antes/depois, motivo e instante. Revogação ou redução de escopo deve valer também para sessões emitidas. TOT-27/37 definem representação, política de concessão, auditoria, invalidação ou revalidação e UX.
 
 ## PIN individual e sessão operacional
 
 O PIN individual do funcionário pertence a seu vínculo humano. O PIN bcrypt do DONO continua a proteger as ações especificadas no [contrato vigente](../../contratos/configuracoes-estabelecimento.md) e na [liberação DEMO](../../contratos/liberacao-demo.md). Uma credencial não substitui a outra.
 
-Proposta de autenticar PIN no backend, com verificador seguro, prevenção de PIN trivial e limitação de tentativas por identidade/dispositivo conforme ameaça e ambiente. O valor fica fora de logs, projeções e respostas de gestão. Recuperação e reset em canal autorizado, sem revelar PIN anterior. A sessão operacional permite atuação sem pedir PIN a cada toque. Vincular operador, dispositivo, negócio, escopo de operação, geração e política vigente. Indicar operador ativo e permitir troca rápida. Troca ou bloqueio da sessão invalida o contexto anterior para novos comandos e impede que respostas de sessão superada reativem perfil. Revogação de operador e dispositivo são independentes.
+Autenticar PIN no backend, com verificador seguro, prevenção de PIN trivial e limitação de tentativas por identidade/dispositivo conforme ameaça e ambiente. O valor fica fora de logs, projeções e respostas de gestão. Recuperação e reset em canal autorizado, sem revelar PIN anterior. A sessão operacional permite atuação sem pedir PIN a cada toque. Vincular operador, dispositivo, negócio, escopo de operação, geração e política vigente. Indicar operador ativo e permitir troca rápida. Troca ou bloqueio da sessão invalida o contexto anterior para novos comandos e impede que respostas de sessão superada reativem perfil. Revogação de operador e dispositivo são independentes.
 
-Sessão curta, bloqueio por inatividade e autenticação reforçada para ações sensíveis são propostas. TTL, tentativas, mecanismo de recuperação, reautenticação forte e armazenamento seguro precisam de aceite técnico. Aprovação pontual é candidata, vinculada à ação, recurso, operação e aprovador elegível, de uso único, sem promoção permanente do caixa. Nenhum modo equivale a aprovação de estorno manual. A [TOT-32][i32] avalia a UX de troca e bloqueio; a [TOT-46][i46] delimita cancelamento/estorno humanos.
+A sessão operacional deve expirar ou bloquear por inatividade, e ações humanas sensíveis exigem autenticação reforçada conforme política versionada. TOT-27/37 definem TTL, limites de tentativas, recuperação, reautenticação, armazenamento e revogação efetiva entre réplicas. Eventual aprovação pontual para o caixa segue em avaliação nessas issues, com decisão humana e limites de ação, escopo e uso. Modo gerente por si só não autoriza estorno manual. A [TOT-32][i32] detalha a UX de troca e bloqueio. A [TOT-46][i46] delimita cancelamento e devolução humanos.
 
-## Exceção financeira automática para a Alpha
+## Exceção financeira automática da v1
 
-A decisão de produto permite ao backend solicitar **apenas estorno integral automático** por impossibilidade objetiva de atender uma compra confirmada ou por recebimento excedente comprovadamente duplicado. A aprovação arquitetural e atualização versionada da norma DONO/PIN são condições anteriores à implementação. Esta proposta não concede autoridade em produção, nem substitui o PIN vigente.
+A arquitetura aceita permite ao backend solicitar **estorno integral automático** somente por impossibilidade objetiva de atender uma compra confirmada ou por recebimento excedente comprovadamente duplicado. TOT-64 deve formalizar a regra em contrato versionado e atualizar a norma DONO/PIN antes da implementação. O P0 preserva DONO/PIN e a liberação DEMO isolada. A habilitação comercial depende da comprovação por meio na TOT-9 e da homologação aplicável.
 
 | Passo | Autoridade e limite |
 | --- | --- |
 | Registrar obrigação | Núcleo do domínio, com pagamento verificado, referência, beneficiário, moeda, valor e razão objetiva. Pode existir sem Order. Se houve duplicidade, identificar a cobrança excedente e conservar o pedido/pagamento original. |
-| Solicitar devolução | Serviço com capacidade restrita à obrigação elegível, com a mesma identidade em replay, valor integral e escopo de conta/ambiente. Sem esperar PIN nessas exceções somente após a revisão normativa. Estorno manual, contestação e estado indeterminado seguem caminho próprio. |
+| Solicitar devolução | Serviço com capacidade restrita à obrigação elegível, com a mesma identidade em replay, valor integral e escopo de conta/ambiente. A capacidade interna dispensa DONO/PIN apenas nesses dois casos, após atualização normativa. O fluxo humano mantém permissões específicas e autenticação reforçada. Contestação e estado indeterminado seguem conciliação própria. |
 | Registrar resultado | Evidência autoritativa do provedor confirma execução. Timeout mantém estado recuperável. Motivo, solicitação, resposta e falha têm trilhas separadas. Revisão humana autorizada resolve exceções de conciliação com política própria. |
 
 A [TOT-64][i64] testa a exceção em sandbox e bloqueia a TOT-25. A [TOT-46][i46] conserva os fluxos humanos e demais condições multicanal.
@@ -60,11 +64,14 @@ Nome é opcional no QR/POS e configurável no quiosque. Telefone e e-mail são o
 
 - **QR de operação.** Identifica a vitrine pública estável e resolve sessão apta no backend. Pode usar URL HTTPS compatível com direcionamento nativo futuro e fallback web. Sem sessão de vendas, informar indisponibilidade. Mostrar cardápio fora do horário depende da UX aprovada.
 - **Acompanhamento privado.** UUID interno, senha humana e token opaco cumprem funções distintas. O token autoriza apenas a leitura de uma intenção e seu pedido associado, com escopo tenant/operação/sessão e política de validade/retorno. Leitura cobre pagamento em trânsito, preparo, entrega, impossibilidade e devolução, inclusive depois de encerrar a sessão. Quiosque transfere por link/QR para o celular e limpa contexto para o próximo atendimento sem descartar tentativa incerta.
-- **Leitura no caixa e retirada.** Caixa precisa de identidade e permissão para consultar/finalizar intenção recuperada. QR de identificação não concede mutação. Retirada permanece autenticada e exige verificação proporcional ao risco, com formato e prova ainda em discussão. Um comando confirmado de entrega é a autoridade da retirada. Senha pública isolada não confirma retirada nem dá acesso ao pedido privado.
-- **Privacidade.** Restringir dados de identificação e contato ao mínimo requerido por ação. Propor tokens imprevisíveis, armazenamento protegido, limites de tentativa e proteção contra exposição em logs/cache/referrer. Definir retenção/revogação, acesso após encerramento e visibilidade por papel. O IP é sinal de abuso, sem representar a identidade do consumidor.
+- **Leitura no caixa.** Operador precisa de identidade e permissão para consultar ou finalizar a intenção recuperada. QR de identificação, por si só, só auxilia a localizar o contexto.
+- **Retirada convencional por padrão.** Operador autenticado e autorizado localiza a senha da sessão, confere o pedido presencialmente e solicita a entrega. O backend verifica operação, sessão, pedido pronto e permissão e confirma a entrega uma única vez, com autoria e trilha. Repetição do mesmo comando recupera o resultado. A senha pública serve para localizar e chamar, sem autoridade de entrega ou acesso privado.
+- **Comprovação privada adicional.** O comerciante pode exigir QR ou código de retirada, de finalidade distinta do token de acompanhamento. Nesse modo, comprovação válida e comando do operador são necessários. O backend valida o escopo e o vínculo da prova, com consumo único no commit da entrega. A decisão dispensa conta obrigatória ou pressuposição de câmera. TOT-23/24/32/40 detalham emissão, validade, recuperação, UX e validação auditável com testes. [TOT-23][i23] · [TOT-24][i24] · [TOT-32][i32] · [TOT-40][i40]
+- **Privacidade.** Restringir dados de identificação e contato ao mínimo requerido por ação. Exigir tokens imprevisíveis, armazenamento protegido, limites de tentativa e proteção contra exposição em logs, cache e referrer. TOT-17/23 detalham retenção, revogação, acesso após encerramento e visibilidade por papel. O IP é sinal de abuso, sem representar a identidade do consumidor.
 
 [TOT-10][i10] · [TOT-17][i17] · [TOT-23][i23] · [TOT-40][i40] · [TOT-44][i44]
 
+[i24]: https://linear.app/totem-os/issue/TOT-24/integrar-fila-do-kds-a-pedidos-comerciais-autorizados
 [i27]: https://linear.app/totem-os/issue/TOT-27/definir-permissoes-e-delegacao-por-negocio-e-operacao
 [i37]: https://linear.app/totem-os/issue/TOT-37/implementar-gestao-de-funcionarios-e-permissoes-na-dashboard
 [i45]: https://linear.app/totem-os/issue/TOT-45/implementar-autorizacao-de-pagamentos-presenciais-e-integracao-com
