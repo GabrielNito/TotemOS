@@ -1,35 +1,14 @@
+import {
+  OfflineEnvelopeRejection,
+  sameAttempt,
+  validateOfflineEnvelope,
+} from "./envelope";
 import type {
   OfflineEnvelope,
   OfflineInboxStorage,
   OfflineReconciliationApi,
+  StoredOfflineEnvelope,
 } from "./types";
-
-function validUuid(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-      value,
-    )
-  );
-}
-
-export function validateOfflineEnvelope(
-  value: unknown,
-): asserts value is OfflineEnvelope {
-  const candidate = value as OfflineEnvelope | null;
-  if (
-    !candidate ||
-    typeof candidate.negocioId !== "string" ||
-    !validUuid(candidate.dispositivoId) ||
-    !validUuid(candidate.idempotencyKey) ||
-    !Number.isFinite(candidate.recebidoEm) ||
-    !candidate.pedido ||
-    !Array.isArray(candidate.pedido.itens) ||
-    candidate.pedido.itens.length === 0
-  ) {
-    throw new Error("Pedido LAN inválido.");
-  }
-}
 
 export class OfflineInboxController {
   constructor(
@@ -41,16 +20,32 @@ export class OfflineInboxController {
   async receive(envelope: OfflineEnvelope) {
     validateOfflineEnvelope(envelope);
     if (envelope.negocioId !== this.negocioId) {
-      throw new Error("Pedido LAN pertence a outro tenant.");
+      throw new OfflineEnvelopeRejection(
+        "TENANT_MISMATCH",
+        "Pedido LAN pertence a outro tenant.",
+      );
     }
-    const current = await this.storage.load();
-    if (
-      current.some((item) => item.idempotencyKey === envelope.idempotencyKey)
-    ) {
-      return { accepted: true as const, duplicate: true as const };
-    }
-    await this.storage.save([...current, envelope]);
-    return { accepted: true as const, duplicate: false as const };
+
+    return this.storage.update((current) => {
+      const key = envelope.idempotencyKey.toLowerCase();
+      const existing = current.filter(
+        (item) => item.idempotencyKey.toLowerCase() === key,
+      );
+      if (existing.length > 0) {
+        if (!existing.every((item) => sameAttempt(item, envelope))) {
+          throw new OfflineEnvelopeRejection(
+            "ENVELOPE_CONFLICT",
+            "Chave LAN já usada por outra tentativa ou conteúdo.",
+          );
+        }
+        return { result: { accepted: true as const, duplicate: true } };
+      }
+
+      return {
+        result: { accepted: true as const, duplicate: false },
+        next: [...current, envelope],
+      };
+    });
   }
 
   async pendingCount() {
@@ -58,10 +53,11 @@ export class OfflineInboxController {
   }
 
   async reconcile() {
-    const current = await this.storage.load();
-    if (current.length === 0) return { reconciled: 0, pending: 0 };
+    const snapshot = await this.storage.load();
+    if (snapshot.length === 0) return { reconciled: 0, pending: 0 };
+
     const result = await this.api.reconcile({
-      pedidos: current.map(({ dispositivoId, idempotencyKey, pedido }) => ({
+      pedidos: snapshot.map(({ dispositivoId, idempotencyKey, pedido }) => ({
         dispositivoId,
         idempotencyKey,
         pedido,
@@ -70,13 +66,29 @@ export class OfflineInboxController {
     const confirmed = new Set(
       result.pedidos.map((item) => item.idempotencyKey.toLowerCase()),
     );
-    const pending = current.filter(
-      (item) => !confirmed.has(item.idempotencyKey.toLowerCase()),
-    );
-    await this.storage.save(pending);
-    return {
-      reconciled: current.length - pending.length,
-      pending: pending.length,
-    };
+    const sent = new Map<string, StoredOfflineEnvelope[]>();
+    for (const envelope of snapshot) {
+      const key = envelope.idempotencyKey.toLowerCase();
+      if (!confirmed.has(key)) continue;
+      const entries = sent.get(key);
+      if (entries) entries.push(envelope);
+      else sent.set(key, [envelope]);
+    }
+
+    return this.storage.update((current) => {
+      const pending = current.filter((item) => {
+        const entries = sent.get(item.idempotencyKey.toLowerCase());
+        return (
+          !entries ||
+          !entries.every((entry) => sameAttempt(entry, item)) ||
+          !entries.some((entry) => entry.recebidoEm === item.recebidoEm)
+        );
+      });
+      const reconciled = current.length - pending.length;
+      return {
+        result: { reconciled, pending: pending.length },
+        ...(reconciled > 0 ? { next: pending } : {}),
+      };
+    });
   }
 }

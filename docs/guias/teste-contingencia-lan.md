@@ -8,4 +8,15 @@ Use um Totem e um KDS Android com development builds, dados sintéticos, uma red
 4. Restaure a mesma API e aguarde a reconciliação. Confira a resposta de `POST /pedidos/reconciliar`, a retirada da entrada confirmada e a recuperação da mesma tentativa no Totem. Se a primeira persistência ocorreu na reconciliação, o pedido nasce aguardando pagamento, com `origemOffline: true` e senha nula.
 5. Consulte os registros do negócio de teste e confirme a ausência de duplicação ao recuperar a mesma tentativa. Se houver falha de sessão, catálogo, persistência ou lote, preserve a tentativa e registre o resultado observado. Não interprete o recibo como confirmação financeira.
 
-O [contrato LAN](../contratos/reconciliacao-lan.md) documenta autorização, confronto com a API e falhas conhecidas. O [ensaio em dois Galaxy A54](../evidence/kds-offline-lan/README.md) demonstra esse percurso específico. Testes de concorrência, lotes grandes e identidade exigem os cenários das issues vinculadas ao contrato.
+O [contrato LAN](../contratos/reconciliacao-lan.md) documenta autorização, confronto com a API e falhas conhecidas. O [ensaio em dois Galaxy A54](../evidence/kds-offline-lan/README.md) demonstra o percurso inicial.
+
+## Concorrência e recuperação da caixa
+
+Com builds da revisão em validação, mantenha o KDS no Wi-Fi de teste e use dois Totens pareados no mesmo negócio ou um remetente de laboratório com duas tentativas sintéticas independentes.
+
+1. Entregue as duas tentativas sobrepostas com a API indisponível. Confira ambos os ACKs e as duas entradas na caixa. Reinicie o KDS sem limpar dados e confira as mesmas entradas.
+2. Com uma tentativa já na caixa, mantenha a resposta de reconciliação pendente na API de laboratório. Entregue a segunda, confirme o ACK e então libere a resposta da primeira. Confira que só a entrada confirmada sai da caixa.
+3. Interrompa a primeira entrega antes de o Totem receber o ACK, reabra o KDS sem limpar dados e repita a mesma tentativa. Se a escrita anterior foi concluída, a retentativa deve encontrar uma duplicata equivalente. Se ficou antes do commit, a retentativa deve persistir uma única entrada. Repita o encerramento após receber o ACK e confirme a recuperação da entrada.
+4. Retome a API isolada. Confira os registros resultantes, a ausência de duplicatas e as restrições de fila, pagamento e senha do roteiro principal. Registre aparelho, build, chaves de teste, tempos e intervenção aplicada.
+
+Os testes Jest cobrem as corridas, rejeição de envelopes, falhas injetadas de escrita e recriação do controlador com dados persistidos simulados. O ensaio acima é a etapa para observar o módulo nativo, o encerramento do Android e o tráfego LAN real. Lotes grandes e segurança do transporte têm validações próprias nas issues ligadas ao contrato.

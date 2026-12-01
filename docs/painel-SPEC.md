@@ -19,7 +19,7 @@ Aplicativo Android em landscape para a cozinha e a retirada, feito com React Nat
 
 ## Caixa local do Totem
 
-Na indisponibilidade da API, o KDS pode receber tentativas pela LAN e guardá-las fora da fila. O recibo local não altera senha, preparo ou pagamento. Na retomada, o KDS envia a caixa ao backend e retira as chaves confirmadas. A fila cloud e o diário de transições mantêm seus próprios estados. [Contrato e limites](contratos/reconciliacao-lan.md) · [Ensaio físico](evidence/kds-offline-lan/README.md)
+Na indisponibilidade da API, o KDS pode receber tentativas pela LAN e guardá-las fora da fila. O recibo local exige que o envelope tenha sido gravado ou que uma tentativa equivalente já esteja persistida. Na retomada, o KDS envia uma leitura da caixa ao backend e aplica as baixas confirmadas sobre o estado atual, preservando novas recepções. Senha, preparo e pagamento seguem sob os contratos da API. A fila cloud e o diário de transições mantêm seus próprios estados. [Contrato e limites](contratos/reconciliacao-lan.md) · [Ensaio físico](evidence/kds-offline-lan/README.md)
 
 ## Limites
 

@@ -7,7 +7,7 @@ export type OfflineOrderRequest = {
     quantidade: number;
     observacao?: string;
     variacaoNome?: string;
-    adicionais: { adicionalId: string; quantidade: number }[];
+    adicionais?: { adicionalId: string; quantidade: number }[];
     escolhas?: { itemDoGrupoId: string }[];
   }[];
 };
@@ -21,14 +21,28 @@ export type OfflineEnvelope = {
   pedido: OfflineOrderRequest;
 };
 
-export type ReconciliationItem = Pick<
+// Earlier versions admitted envelopes without validating the order fields.
+export type StoredOfflineEnvelope = Omit<
   OfflineEnvelope,
+  "pedido" | "valorEstimado"
+> & {
+  pedido: { itens: unknown[] };
+  valorEstimado?: unknown;
+};
+
+export type ReconciliationItem = Pick<
+  StoredOfflineEnvelope,
   "dispositivoId" | "idempotencyKey" | "pedido"
 >;
 
 export interface OfflineInboxStorage {
-  load(): Promise<OfflineEnvelope[]>;
-  save(envelopes: OfflineEnvelope[]): Promise<void>;
+  load(): Promise<StoredOfflineEnvelope[]>;
+  update<T>(
+    apply: (current: readonly StoredOfflineEnvelope[]) => {
+      result: T;
+      next?: StoredOfflineEnvelope[];
+    },
+  ): Promise<T>;
 }
 
 export interface OfflineReconciliationApi {
