@@ -1,3 +1,4 @@
+import { OfflineEnvelopeRejection } from "../offline-inbox/envelope";
 import type { OfflineEnvelope } from "../offline-inbox/types";
 
 export const OFFLINE_LAN_PROTOCOL_VERSION = 2;
@@ -113,12 +114,19 @@ export function createOfflineLanSession(dependencies: Dependencies) {
         reject("DEVICE_MISMATCH");
         return;
       }
-      const result = await dependencies.receive(envelope);
-      send({
-        type: "order_ack",
-        idempotencyKey: envelope.idempotencyKey,
-        duplicate: result.duplicate,
-      });
+      try {
+        const result = await dependencies.receive(envelope);
+        if (state === "ready") {
+          send({
+            type: "order_ack",
+            idempotencyKey: envelope.idempotencyKey,
+            duplicate: result.duplicate,
+          });
+        }
+      } catch (error) {
+        if (!(error instanceof OfflineEnvelopeRejection)) throw error;
+        reject(error.reason);
+      }
     },
   };
 }
